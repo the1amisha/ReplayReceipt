@@ -4,7 +4,22 @@
 
 With Node.js 22 LTS and npm installed, run `npm ci` and then `npm test` in this directory. Hardhat starts an isolated local EVM, compiles the checkout with the pinned Solidity compiler, and runs a one-USDC payment plus failure cases. The tests use disposable local accounts. See [the checkout contract](contracts/ReplayReceipt.sol) and [the runnable payment examples](test/checkout.js).
 
-The PostgreSQL worker, Anvil recovery demo, browser checkout and Base Sepolia deployment are planned milestones.
+## Index payments with the TypeScript worker
+
+`npm test` also runs the [restart test](test/worker.js) using Hardhat and a temporary disk-backed PostgreSQL database (PGlite). It closes the database, pays while indexing is offline, forces a failed SQL write, retries and replays the payment block. The expected result is one observed receipt.
+
+For a running chain, set these environment variables in your shell and run `npm run worker`.
+
+| Variable | Value |
+| --- | --- |
+| DATABASE_URL | PostgreSQL connection URL for a clean database dedicated to one checkout |
+| RPC_URL | HTTP endpoint supporting log queries by block hash |
+| CHECKOUT_ADDRESS | Deployed ReplayReceipt contract address |
+| DEPLOYMENT_BLOCK | Block number where the checkout was deployed |
+
+Use `npm run worker -- --once` to catch up and exit or `npm run worker -- --replay-last` to include the last saved block. Run `SELECT * FROM rr_receipts;` in PostgreSQL to inspect the invoice amount in base units, status, payer and transaction hash.
+
+The [indexer](worker/indexer.ts) commits each block with its events. The highest committed height and hash serve as the checkpoint. The [receipt view](worker/schema.sql) derives unpaid and observed status from registered invoices and payments. If the checkpoint hash changes, the worker stops. Automatic rollback and finality are planned for later milestones.
 
 See the [seven system design diagrams](diagrams.md) for the checkout, receipt lifecycle and recovery workflow.
 
@@ -40,5 +55,3 @@ ReplayReceipt is a planned USDC invoice checkout for one merchant on Base Sepoli
 | Weakness | Solidity, wallets, RPC reads and SQL introduce several places where a missing receipt can originate. | Verify the transfer, event and database row separately before adding the UI. |
 | Opportunity | The same worker demonstrates historical backfill and recovery from downtime, both relevant to data engineering. | Use the offline replacement payment as the interview example. |
 | Threat | Faucet availability, RPC limits and finality delays can interrupt a live presentation. | Keep the deterministic local demo and a recorded testnet receipt available. |
-
-**First build session:** finish milestone 1 with a command-line payment. The first artifact worth keeping is a test that ties one invoice ID to one event and one merchant balance change.
