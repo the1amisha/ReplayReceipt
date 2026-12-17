@@ -130,3 +130,4 @@ dialog::backdrop { background: #131c3d77 }
   dt { gap: 6px }
 }
 main {align-content:center; gap:30px} aside {font-size:14px;text-align:center;line-height:1.8} aside a {color:var(--ink);font-weight:700}
+.transaction {text-align:center} .transaction a {color:var(--ink)}
