@@ -26,4 +26,31 @@ function showStep(step) {
   alternate.onclick = () => showStep(step === "observed" ? "replaced" : "start");
 }
 
-showStep("start");
+if (location.protocol === "file:" || location.pathname.endsWith("/preview/index.html")) {
+  showStep("start");
+} else {
+  document.title = "ReplayReceipt · Checkout";
+  document.querySelector(".demo").textContent = "Test network";
+  document.querySelector(".invoice").textContent = "Invoice";
+  document.querySelector(".value").hidden = true;
+  document.querySelector("h1").firstChild.textContent = "— ";
+  document.querySelector(".total strong").textContent = "—";
+  document.querySelector("dt").lastChild.textContent = "Checkout";
+  document.querySelectorAll("dd")[0].textContent = "—";
+  document.querySelectorAll("dd")[2].textContent = "—";
+  document.querySelector("dialog h2").textContent = "Pay a test invoice";
+  const paragraphs = document.querySelectorAll("dialog p");
+  paragraphs[0].textContent = "Connect your wallet on the listed network. Approve the invoice amount if needed, then confirm payment in your wallet.";
+  paragraphs[1].textContent = "Observed means the payment is in a block. The receipt becomes final when the network confirms finality. A replaced block can reopen the invoice.";
+  action.disabled = true;
+  action.textContent = "Loading invoice…";
+  badge.textContent = "Loading";
+  hint.textContent = "";
+  for (const src of ["/ethers.js", "/live.js"]) {
+    const script = document.createElement("script");
+    script.async = false;
+    script.src = src;
+    script.onerror = () => { hint.textContent = "Checkout failed to load. Refresh the page."; };
+    document.head.append(script);
+  }
+}

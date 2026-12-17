@@ -46,6 +46,20 @@ async function rewind(db: Database, ancestor: bigint, savedHash: string) {
   }
 }
 
+export async function updateFinality(db: Database, client: PublicClient) {
+  // Providers without a finalized tag can still support observed receipts.
+  const boundary = await client.getBlock({ blockTag: "finalized" }).catch(() => null);
+  if (!boundary?.hash || boundary.number == null) return;
+  // Parent validation during indexing makes the matching hash an anchor for
+  // every earlier indexed block. A newer or conflicting boundary must wait.
+  await db.query(
+    `UPDATE rr_blocks SET finalized = true
+     WHERE NOT finalized AND height <= $1
+       AND EXISTS (SELECT 1 FROM rr_blocks WHERE height = $1 AND hash = $2)`,
+    [boundary.number.toString(), boundary.hash]
+  );
+}
+
 export async function sync(db: Database, client: PublicClient, checkout: Address,
                            deployment: bigint, replayLast = false): Promise<bigint> {
   // A second branch change during backfill requires another tip check.

@@ -29,10 +29,14 @@ CREATE TABLE IF NOT EXISTS rr_displaced_blocks (
 
 CREATE INDEX IF NOT EXISTS rr_events_block ON rr_events(block_hash);
 
+ALTER TABLE rr_blocks ADD COLUMN IF NOT EXISTS finalized boolean NOT NULL DEFAULT false;
+
 CREATE OR REPLACE VIEW rr_receipts AS
 SELECT registration.invoice_id, registration.amount, payment.tx_hash, payment.payer,
-       CASE WHEN payment.tx_hash IS NULL THEN 'unpaid' ELSE 'observed' END AS status
+       CASE WHEN payment.tx_hash IS NULL THEN 'unpaid'
+            WHEN paid_block.finalized THEN 'finalized' ELSE 'observed' END AS status
 FROM rr_events registration
 LEFT JOIN rr_events payment ON payment.invoice_id = registration.invoice_id
   AND payment.kind = 'InvoicePaid'
+LEFT JOIN rr_blocks paid_block ON paid_block.hash = payment.block_hash
 WHERE registration.kind = 'InvoiceRegistered';

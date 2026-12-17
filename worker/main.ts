@@ -1,7 +1,7 @@
 import { Client } from "pg";
 import { createPublicClient, getAddress, http } from "viem";
 import { setTimeout as delay } from "node:timers/promises";
-import { initialize, sync } from "./indexer";
+import { initialize, sync, updateFinality } from "./indexer";
 
 function required(key: string) {
   const value = process.env[key];
@@ -20,6 +20,7 @@ async function main() {
     await initialize(db);
     do {
       const head = await sync(db, client, checkout, deployment, process.argv.includes("--replay-last"));
+      await updateFinality(db, client);
       console.log("Checked chain through block", head.toString());
       if (process.argv.includes("--once") || process.argv.includes("--replay-last")) break;
       await delay(3000);

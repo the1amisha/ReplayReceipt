@@ -29,6 +29,11 @@ header { width: min(1120px, 90%); margin: 30px auto 0; gap: 18px }
 button { font: inherit; font-weight: 700; color: inherit; cursor: pointer; background: white; border: 0 }
 #help { width: 36px; height: 36px; font-size: 19px; border: 1.6px solid; border-radius: 50% }
 button:hover { filter: brightness(.95) }
+#action:disabled { cursor: default; opacity: .8 }
+#action:disabled::after { display: none }
+.transaction { overflow-wrap: anywhere; font-size: 13px; user-select: all }
+.details, .summary { min-width: 0; overflow-wrap: anywhere }
+.invoice { font-variant-numeric: tabular-nums }
 main { flex: 1; display: grid; place-items: center; padding: 45px 5% 95px }
 article {
   width: min(920px, 100%);
@@ -51,6 +56,8 @@ article {
 .invoice { font-size: 17px; font-weight: 700 }
 h1 { font-size: 70px; line-height: 1.1; margin: 12px 0 5px; letter-spacing: -4px; font-weight: 800 }
 h1 span { font-size: 29px; letter-spacing: -1px }
+h1.compact { font-size: 37px; letter-spacing: -1px }
+h1.compact span { font-size: 18px }
 .value { font-weight: 600 }
 .art { position: absolute; inset: 39% 0 0 }
 .art::before, .art::after {
@@ -101,6 +108,9 @@ dialog::backdrop { background: #131c3d77 }
   .summary { padding: 28px 6%; border: 0; border-bottom: 2px solid var(--ink) }
   h1 { font-size: clamp(36px, 11vw, 52px); letter-spacing: -2px; margin: 7px 0 }
   h1 span { font-size: 17px }
+  h1.compact { font-size: 23px; width: 58% }
+  h1.compact span { display: block; font-size: 15px }
+  .invoice { font-size: 12px; max-width: 55% }
   .value, .invoice { font-size: 14px }
   .art { inset: 0 0 0 54% }
   .art img { top: 8% }

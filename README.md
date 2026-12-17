@@ -4,6 +4,14 @@
 
 With Node.js 22 LTS and npm installed, run `npm ci` and then `npm test` in this directory. Hardhat starts an isolated local EVM, compiles the checkout with the pinned Solidity compiler, and runs a one-USDC payment plus failure cases. The tests use disposable local accounts. See [the checkout contract](contracts/ReplayReceipt.sol) and [the runnable payment examples](test/checkout.js).
 
+## Open the wallet checkout
+
+After `npm ci`, run `npx hardhat node --hostname 127.0.0.1` in one terminal. In a second PowerShell terminal, set `$env:BUYER_ADDRESS` to your test wallet's public address, then run `npm run checkout:local`. Without that variable, the second Hardhat account receives the tokens.
+
+Open the printed invoice link in a wallet-enabled browser. Select the local network at `http://127.0.0.1:8545` with chain ID 31337 and symbol ETH. Connect the funded account, approve 1 test USDC and pay. This command creates a fresh contract and temporary PGlite database on each launch. Stop both processes with Ctrl+C. The [offline preview](preview/index.html) still simulates the flow when opened as a file.
+
+For a persistent setup, start the worker below and run `npm run checkout` in a second terminal with the same DATABASE_URL. Open `http://127.0.0.1:4173/?invoice=<id>` using a registered 0x-prefixed 32-byte ID. The [checkout](preview/live.js) polls `GET /api/receipts/<id>` every three seconds. The [read API](worker/server.ts) returns the invoice ID, exact base-unit amount as a string, status, transaction hash, chain ID and checkout address. The wallet signs on Hardhat or Base Sepolia. The page reads the token address from the checkout contract.
+
 ## Index payments with the TypeScript worker
 
 `npm test` also runs the [restart test](test/worker.js) using Hardhat and a temporary disk-backed PostgreSQL database (PGlite). It closes the database, pays while indexing is offline, forces a failed SQL write, retries and replays the payment block. The expected result is one observed receipt.
@@ -19,11 +27,11 @@ For a running chain, set these environment variables in your shell and run `npm 
 
 Use `npm run worker -- --once` to catch up and exit or `npm run worker -- --replay-last` to include the last saved block. Run `SELECT * FROM rr_receipts;` in PostgreSQL to inspect the invoice amount in base units, status, payer and transaction hash.
 
-The [indexer](worker/indexer.ts) commits each block with its events. The highest committed height and hash serve as the checkpoint. The [receipt view](worker/schema.sql) derives unpaid and observed status from registered invoices and payments. When a block disappears or its hash changes, the worker walks back to the last matching block. One SQL transaction archives the displaced blocks and events in `rr_displaced_blocks` and removes them from the active history. This rewinds the checkpoint and updates the receipt view together. The worker then scans the replacement branch. Finality is planned for milestone 4.
+The [indexer](worker/indexer.ts) commits each block with its events. The highest committed height and hash serve as the checkpoint. The [receipt view](worker/schema.sql) derives unpaid and observed status from registered invoices and payments. When a block disappears or its hash changes, the worker walks back to the last matching block. One SQL transaction archives the displaced blocks and events in `rr_displaced_blocks` and removes them from the active history. This rewinds the checkpoint and updates the receipt view together. The worker then scans the replacement branch. After every scan the worker reads the RPC finalized block. Its height and hash must match an indexed block before payments through that height become finalized. Missing or conflicting data leaves provisional payments observed.
 
 See the [seven system design diagrams](diagrams.md) for the checkout, receipt lifecycle and recovery workflow.
 
-ReplayReceipt is a planned USDC invoice checkout for one merchant on Base Sepolia. Its central question is simple. If a payment disappears from the chain after the checkout has shown it, can the receipt correct itself and survive a worker restart?
+ReplayReceipt is a single-merchant USDC checkout with a local Hardhat deployment and planned Base Sepolia deployment. Its central question is simple. If a payment disappears from the chain after the checkout has shown it, can the receipt correct itself and survive a worker restart?
 
 ## Feasibility
 

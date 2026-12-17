@@ -7,6 +7,8 @@
     "test": "hardhat test",
     "demo:reorg": "hardhat test test/reorg.js",
     "worker": "tsx worker/main.ts",
+    "checkout": "tsx worker/server.ts",
+    "checkout:local": "hardhat run scripts/local.js --network localhost",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
