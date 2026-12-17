@@ -1,6 +1,6 @@
 # ReplayReceipt design diagrams
 
-These seven views describe the planned single-merchant checkout. Base Sepolia hosts the public payment. Anvil supplies the controlled block replacement for the local demo.
+These seven views describe the planned single-merchant checkout. Base Sepolia hosts the public payment. Hardhat supplies the controlled block replacement for the local demo.
 
 ## 1. Use case diagram
 
@@ -31,7 +31,7 @@ sequenceDiagram
   actor A as Buyer A
   participant C as Checkout contract
   participant T as Test USDC
-  participant N as Anvil RPC
+  participant N as Hardhat RPC
   participant W as Worker
   participant DB as PostgreSQL
   actor O as Demo operator
@@ -189,7 +189,7 @@ flowchart LR
   UI[Checkout page] -->|Request approval and payment| Wallet[Buyer wallet]
   CLI[Merchant registration CLI] -->|Signed registration| RPC
   Wallet -->|Signed transactions| RPC
-  subgraph Chain[Base Sepolia or local Anvil]
+  subgraph Chain[Base Sepolia or local Hardhat]
     RPC[Node RPC]
     Contract[Solidity checkout]
     Token[USDC or local test token]
@@ -201,7 +201,7 @@ flowchart LR
   Worker -->|Atomic reconciliation writes| DB[(PostgreSQL)]
   UI -->|Poll receipt by invoice ID| API[Read API]
   API -->|Query receipt| DB
-  Demo[Local demo script] -->|Snapshot, revert and mine on Anvil| RPC
+  Demo[Local demo script] -->|Snapshot, revert and mine on Hardhat| RPC
   Demo -->|Stop and restart| Worker
 ```
 

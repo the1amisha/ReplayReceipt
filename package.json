@@ -5,6 +5,7 @@
   "description": "Reorg-aware USDC invoice checkout",
   "scripts": {
     "test": "hardhat test",
+    "demo:reorg": "hardhat test test/reorg.js",
     "worker": "tsx worker/main.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -19,7 +19,7 @@ For a running chain, set these environment variables in your shell and run `npm 
 
 Use `npm run worker -- --once` to catch up and exit or `npm run worker -- --replay-last` to include the last saved block. Run `SELECT * FROM rr_receipts;` in PostgreSQL to inspect the invoice amount in base units, status, payer and transaction hash.
 
-The [indexer](worker/indexer.ts) commits each block with its events. The highest committed height and hash serve as the checkpoint. The [receipt view](worker/schema.sql) derives unpaid and observed status from registered invoices and payments. If the checkpoint hash changes, the worker stops. Automatic rollback and finality are planned for later milestones.
+The [indexer](worker/indexer.ts) commits each block with its events. The highest committed height and hash serve as the checkpoint. The [receipt view](worker/schema.sql) derives unpaid and observed status from registered invoices and payments. When a block disappears or its hash changes, the worker walks back to the last matching block. One SQL transaction archives the displaced blocks and events in `rr_displaced_blocks` and removes them from the active history. This rewinds the checkpoint and updates the receipt view together. The worker then scans the replacement branch. Finality is planned for milestone 4.
 
 See the [seven system design diagrams](diagrams.md) for the checkout, receipt lifecycle and recovery workflow.
 
@@ -27,13 +27,13 @@ ReplayReceipt is a planned USDC invoice checkout for one merchant on Base Sepoli
 
 ## Feasibility
 
-**Buildable as a solo testnet portfolio project.** Circle lists a Base Sepolia USDC deployment, Base documents the distinction between inclusion and finality, and Foundry provides Anvil for a controlled local chain. The main implementation risk is keeping PostgreSQL consistent with the chain during recovery. Prove that behavior before polishing checkout. [Circle token addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Base finality](https://docs.base.org/specifications/transactions/transaction-finality) · [Anvil reference](https://getfoundry.sh/anvil/reference/)
+**Buildable as a solo testnet portfolio project.** Circle lists a Base Sepolia USDC deployment, Base documents the distinction between inclusion and finality, and Hardhat supplies a controlled local chain. The main implementation risk is keeping PostgreSQL consistent with the chain during recovery. Prove that behavior before polishing checkout. [Circle token addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses) · [Base finality](https://docs.base.org/specifications/transactions/transaction-finality)
 
 ## Build sequence
 
 | Milestone | What to implement | Done when |
 |---|---|---|
-| 1. Local payment | Start Anvil and PostgreSQL. Deploy a six-decimal test token and a Solidity checkout with a fixed merchant and token. Only the merchant can register an invoice ID and amount. The buyer approves that amount and calls pay(invoiceId). Mark the invoice paid, use SafeERC20 to transfer the exact amount directly to the merchant, then emit InvoicePaid with ID, payer and amount. | A 1 USDC invoice credits the merchant 1,000,000 base units and emits one event. A second payment or failed transfer produces no additional credit. |
+| 1. Local payment | Start the Hardhat local chain. Deploy a six-decimal test token and a Solidity checkout with a fixed merchant and token. Only the merchant can register an invoice ID and amount. The buyer approves that amount and calls pay(invoiceId). Mark the invoice paid, use SafeERC20 to transfer the exact amount directly to the merchant, then emit InvoicePaid with ID, payer and amount. | A 1 USDC invoice credits the merchant 1,000,000 base units and emits one event. A second payment or failed transfer produces no additional credit. |
 | 2. Durable receipt | Write a single TypeScript worker using viem. Scan from the deployment block, including empty blocks. Store block height, hash and parent hash. Key each event by chain ID, block hash and log index. Commit each block, its events, invoice status and the cursor in one SQL transaction. | Stop and restart the worker, then rescan the last block. One payment still appears. |
 | 3. Recovery | At startup and each poll, compare the saved tip with the canonical block at that height, even if the height has stayed the same or fallen. On mismatch, walk back to the common ancestor. Atomically retire displaced blocks and receipts, recompute affected invoice states and rewind the cursor. Resume scanning with parent-hash checks. | The local demo below passes twice from a clean fixture. |
 | 4. Finality and checkout | Expose invoice amount, status and current transaction hash through a read API. Build one checkout page with wallet approval, payment and a polling receipt. Promote an observed payment only after its canonical block is covered by the RPC finalized head. If the provider cannot report finality, leave it observed. | The page shows unpaid, observed and finalized. A rolled-back receipt returns to unpaid. |
@@ -41,10 +41,12 @@ ReplayReceipt is a planned USDC invoice checkout for one merchant on Base Sepoli
 
 ## Repeatable local demo
 
-1. Register the invoice, approve funds for two funded local buyers, and snapshot Anvil. Keep PostgreSQL running throughout. Use a controlled local finality boundary below the snapshot to keep the demo payment provisional.
-2. Pay from buyer A. Wait for the worker to show **observed** and record the payment block hash.
-3. Revert only Anvil to the snapshot. Mine a different empty block at the old payment height. Wait for **unpaid** and verify buyer A's event no longer contributes to the balance.
-4. Stop the worker. Pay the same invoice from buyer B while the worker is offline. Restart it with the same database. It should catch up and show buyer B's transaction.
+Run `npm run demo:reorg` after `npm ci`. The [demo](test/reorg.js) runs two independent scenarios on Hardhat with disposable accounts and temporary PGlite databases. It simulates worker downtime by closing the database between sync calls and reopening the same files. Both scenarios check that the original transaction is archived and the replacement appears once.
+
+1. Register one invoice, fund Alice and Bob, approve both allowances and snapshot Hardhat.
+2. Pay from Alice. Wait for the worker to show **observed** and record the payment block hash.
+3. Revert only Hardhat to the snapshot. Mine a different empty block at the old payment height. Wait for **unpaid** and verify Alice's event no longer contributes to the balance.
+4. Stop the worker. Pay the same invoice from Bob while the worker is offline. Restart it with the same database. It should catch up and show Bob's transaction.
 5. Replay the replacement block. Assert one active payment for this invoice, one invoice amount credited on-chain and in the database, and a saved block hash matching the node. Also run a variation with the worker offline during the rollback to exercise startup recovery.
 
 ## SWOT

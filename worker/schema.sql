@@ -19,6 +19,16 @@ CREATE TABLE IF NOT EXISTS rr_events (
   UNIQUE (invoice_id, kind)
 );
 
+CREATE TABLE IF NOT EXISTS rr_displaced_blocks (
+  hash text PRIMARY KEY,
+  height bigint NOT NULL,
+  parent_hash text NOT NULL,
+  events jsonb NOT NULL,
+  displaced_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS rr_events_block ON rr_events(block_hash);
+
 CREATE OR REPLACE VIEW rr_receipts AS
 SELECT registration.invoice_id, registration.amount, payment.tx_hash, payment.payer,
        CASE WHEN payment.tx_hash IS NULL THEN 'unpaid' ELSE 'observed' END AS status
