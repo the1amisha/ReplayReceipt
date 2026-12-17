@@ -50,13 +50,16 @@ export async function updateFinality(db: Database, client: PublicClient) {
   // Providers without a finalized tag can still support observed receipts.
   const boundary = await client.getBlock({ blockTag: "finalized" }).catch(() => null);
   if (!boundary?.hash || boundary.number == null) return;
-  // Parent validation during indexing makes the matching hash an anchor for
-  // every earlier indexed block. A newer or conflicting boundary must wait.
+  // If the worker trails finality, verify the indexed tip against the node.
+  const tip = await db.query("SELECT height FROM rr_blocks ORDER BY height DESC LIMIT 1");
+  if (!tip.rows.length) return;
+  const height = BigInt(tip.rows[0].height);
+  const anchor = height < boundary.number ? await client.getBlock({ blockNumber: height }) : boundary;
   await db.query(
     `UPDATE rr_blocks SET finalized = true
      WHERE NOT finalized AND height <= $1
        AND EXISTS (SELECT 1 FROM rr_blocks WHERE height = $1 AND hash = $2)`,
-    [boundary.number.toString(), boundary.hash]
+    [anchor.number.toString(), anchor.hash]
   );
 }
 
