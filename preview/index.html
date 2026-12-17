@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ReplayReceipt · Invoice 0042</title>
+  <link rel="icon" href="kitten.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="checkout.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="kitten.png" alt="">ReplayReceipt</div>
+    <div class="demo">Demo mode</div>
+    <button id="help" aria-label="How does this demo work?">?</button>
+  </header>
+  <main>
+    <article>
+      <section class="summary">
+        <div class="invoice">Invoice #0042</div>
+        <h1>1.00 <span>USDC</span></h1>
+        <div class="value">≈ $1.00 USD</div>
+        <div class="art" aria-hidden="true">
+          <i>✦</i><i>✦</i><i>✦</i><i>✦</i>
+          <img src="kitten.png" alt="">
+        </div>
+      </section>
+      <section class="details">
+        <div class="heading">
+          <h2>Payment details</h2>
+          <span id="status">Unpaid</span>
+        </div>
+        <dl>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><path d="M4 11v10h16V11M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 21v-6h6v6"/></svg>Pay to</dt>
+            <dd>Peach Studio</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-3-6-2.5-6 .3s6 1.8 6 5c0 2.8-5.5 3.2-6 .3M12 5v2m0 10v2"/></svg>Token</dt>
+            <dd>USDC</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 8l-4 7m8-7 4 7M8 18h8"/></svg>Network</dt>
+            <dd>Base Sepolia</dd>
+          </div>
+        </dl>
+        <div class="total">Total <strong>1.00 USDC</strong></div>
+        <button id="action">Connect demo wallet</button>
+        <div id="hint" aria-live="polite">Test tokens only. No real funds move.</div>
+        <button id="alternate" hidden></button>
+      </section>
+    </article>
+  </main>
+  <dialog>
+    <form method="dialog">
+      <h2>Try a test payment</h2>
+      <p>Connect the simulated wallet, approve 1 USDC, then pay. The receipt shows “Observed” when the payment appears in a block.</p>
+      <p>Try replacing that block to see the invoice return to “Unpaid”. Pay again or choose “Simulate finality” on an observed receipt to finish.</p>
+      <button>Got it</button>
+    </form>
+  </dialog>
+</body>
+</html>
