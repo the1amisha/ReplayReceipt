@@ -1,0 +1,132 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --blue: #407ADD;
+  --cream: #EBEFE0;
+  --green: #89BC62;
+  --pink: #DD88C1;
+  --ink: #131c3d;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font: 500 16px 'DM Sans', 'Segoe UI', sans-serif;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+header, .heading, .total, dt, dl div, .brand, .demo {
+  display: flex;
+  align-items: center;
+}
+header { width: min(1120px, 90%); margin: 30px auto 0; gap: 18px }
+.brand { font-size: 25px; font-weight: 900; letter-spacing: -1.3px; gap: 9px; margin-right: auto }
+.brand img { width: 44px }
+.demo { gap: 8px; font-size: 14px; font-weight: 700 }
+.demo::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 1px solid var(--ink) }
+button { font: inherit; font-weight: 700; color: inherit; cursor: pointer; background: white; border: 0 }
+#help { width: 36px; height: 36px; font-size: 19px; border: 1.6px solid; border-radius: 50% }
+button:hover { filter: brightness(.95) }
+#action:disabled { cursor: default; opacity: .8 }
+#action:disabled::after { display: none }
+.transaction { overflow-wrap: anywhere; font-size: 13px; user-select: all }
+.details, .summary { min-width: 0; overflow-wrap: anywhere }
+.invoice { font-variant-numeric: tabular-nums }
+main { flex: 1; display: grid; place-items: center; padding: 45px 5% 95px }
+article {
+  width: min(920px, 100%);
+  display: grid;
+  grid-template-columns: 44% 56%;
+  border-radius: 34px;
+  overflow: hidden;
+  border: 2px solid;
+  box-shadow: 0 6px var(--ink);
+  background: #fffefa;
+}
+.summary {
+  position: relative;
+  overflow: hidden;
+  background: var(--blue);
+  color: white;
+  padding: 46px 42px;
+  border-right: 2px solid var(--ink);
+}
+.invoice { font-size: 17px; font-weight: 700 }
+h1 { font-size: 70px; line-height: 1.1; margin: 12px 0 5px; letter-spacing: -4px; font-weight: 800 }
+h1 span { font-size: 29px; letter-spacing: -1px }
+h1.compact { font-size: 37px; letter-spacing: -1px }
+h1.compact span { font-size: 18px }
+.value { font-weight: 600 }
+.art { position: absolute; inset: 39% 0 0 }
+.art::before, .art::after {
+  content: '';
+  position: absolute;
+  width: 145%;
+  height: 50%;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff59;
+  transform: rotate(-20deg);
+  left: -25%;
+  top: 29%;
+}
+.art::after { top: 35% }
+.art img { position: absolute; height: 84%; max-width: 78%; object-fit: contain; top: 4%; left: 50%; transform: translateX(-50%); z-index: 1 }
+i { position: absolute; font-style: normal; font-size: 40px; color: var(--pink); left: 10%; top: 21%; z-index: 2 }
+i:nth-child(2) { left: 84%; top: 46%; color: var(--cream); font-size: 29px }
+i:nth-child(3) { left: 18%; top: 11%; font-size: 19px; color: white }
+i:nth-child(4) { left: 74%; top: 72%; color: var(--green); font-size: 46px }
+.details { padding: 46px 44px 32px }
+.heading, .total, dl div { justify-content: space-between }
+h2 { font-size: 27px; letter-spacing: -1.1px; margin: 0; font-weight: 800 }
+#status { background: #f6d7eb; padding: 6px 13px; border-radius: 30px; font-size: 13px; font-weight: 800 }
+#status.observed { background: #d7e5ff }
+#status.finalized { background: var(--green) }
+dl { margin: 31px 0 24px; display: grid; gap: 18px }
+dt { gap: 13px; color: #4e5369 }
+dd { font-weight: 700; margin: 0 }
+svg { width: 40px; height: 40px; padding: 9px; border-radius: 13px; background: var(--pink); stroke: var(--ink); fill: none; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round }
+dl div:nth-child(2) svg { background: var(--green) }
+dl div:nth-child(3) svg { background: #bbd4ff }
+.total { border-top: 2px dashed #d7d9d6; padding: 23px 0 27px; font-weight: 700; font-size: 18px }
+strong { font-size: 22px; letter-spacing: -.7px }
+#action, form button { width: 100%; border-radius: 18px; background: var(--ink); color: white; padding: 18px; font-size: 17px }
+#action::after { content: ' →'; margin-left: 8px }
+#hint, #alternate { color: #53596c; text-align: center; font-size: 13px; margin-top: 15px }
+#alternate { background: transparent; width: 100%; text-decoration: underline; color: var(--ink); padding: 5px }
+dialog { max-width: min(92%, 410px); color: inherit; padding: 30px; border: 2px solid; border-radius: 24px; line-height: 1.55 }
+dialog::backdrop { background: #131c3d77 }
+@media(max-width: 820px) {
+  header { margin-top: 20px; gap: 12px }
+  .brand { font-size: 19px; gap: 5px; letter-spacing: -.8px }
+  .brand img, #help { width: 32px }
+  #help { height: 32px }
+  .demo { font-size: 12px; gap: 5px }
+  main { padding: 26px 4% 40px; align-items: start }
+  article { grid-template-columns: 100%; max-width: 460px; border-radius: 26px }
+  .summary { padding: 28px 6%; border: 0; border-bottom: 2px solid var(--ink) }
+  h1 { font-size: clamp(36px, 11vw, 52px); letter-spacing: -2px; margin: 7px 0 }
+  h1 span { font-size: 17px }
+  h1.compact { font-size: 23px; width: 58% }
+  h1.compact span { display: block; font-size: 15px }
+  .invoice { font-size: 12px; max-width: 55% }
+  .value, .invoice { font-size: 14px }
+  .art { inset: 0 0 0 54% }
+  .art img { top: 8% }
+  .art::before, .art::after { display: none }
+  i:first-child { left: 1%; font-size: 24px }
+  i:nth-child(4) { font-size: 24px }
+  .details { padding: 26px 6% 22px }
+  h2 { font-size: 21px }
+  #status { font-size: 12px; padding: 5px 9px }
+  dl { margin: 23px 0; font-size: 15px; gap: 14px }
+  .total { padding: 19px 0 }
+  strong { font-size: 19px }
+}
+@media(max-width: 355px) {
+  .brand img { display: none }
+  h2 { font-size: 18px }
+  dt { gap: 6px }
+}
+main {align-content:center; gap:30px} aside {font-size:14px;text-align:center;line-height:1.8} aside a {color:var(--ink);font-weight:700}
