@@ -131,3 +131,12 @@ dialog::backdrop { background: #131c3d77 }
 }
 main {align-content:center; gap:30px} aside {font-size:14px;text-align:center;line-height:1.8} aside a {color:var(--ink);font-weight:700}
 .transaction {text-align:center} .transaction a {color:var(--ink)}
+#workspace { margin-top: 22px }
+#workspace form { display:grid; gap:12px; margin-bottom:28px }
+#amount { width:100%; box-sizing:border-box; padding:12px; font:inherit; border:1px solid; border-radius:12px }
+#list { list-style:none; padding:0 }
+#list li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; border-bottom:1px dashed #ccc }
+#list a, a.brand { color:inherit }
+a.brand { text-decoration:none }
+#list button, #refresh { border:1px solid; border-radius:8px; padding:8px }
+#message { overflow-wrap:anywhere }
