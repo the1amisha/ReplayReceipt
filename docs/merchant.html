@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merchant dashboard · ReplayReceipt</title>
+<link rel="icon" href="kitten.png"><link rel="stylesheet" href="style.css">
+<script defer src="ethers.js"></script><script defer src="merchant.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="kitten.png" alt="">ReplayReceipt</a><span class="demo">Base Sepolia</span></header>
+<main><article>
+<section class="summary"><div class="invoice">Merchant dashboard</div><h1 class="compact">Your invoices</h1><div class="art" aria-hidden="true"><img src="kitten.png" alt=""></div></section>
+<section class="details"><h2>Merchant wallet</h2>
+<p>Use the merchant account ending in <strong>5F6f</strong> to create a test USDC invoice and share its checkout link.</p>
+<button id="action">Sign in with wallet</button>
+<p id="message" role="status"></p>
+<section id="workspace" hidden>
+<form id="create"><label for="amount">Invoice amount (test USDC)</label>
+<input id="amount" inputmode="decimal" placeholder="1.00" required autocomplete="off">
+<button>Create invoice</button></form>
+<h2>Saved invoices</h2><p>Includes the two project invoices and invoices created in this browser.</p>
+<button id="refresh">Refresh status</button><ul id="list"></ul>
+</section></section></article></main>
+</body></html>
