@@ -1,5 +1,9 @@
 # ReplayReceipt
 
+## Website source
+
+The [public checkout](docs/index.html), [merchant dashboard](docs/merchant.html), and [interactive demo](docs/demo.html) live in `docs/`. Publish this folder from the `main` branch with GitHub Pages. The hosted checkout reads Base Sepolia directly. The local checkout in `preview/` uses the receipt API backed by the reconciliation worker.
+
 ## Public Base Sepolia payment
 
 On 17 December 2026, ReplayReceipt forwarded **1.00 test USDC** to the merchant in block **72,876,606**. The buyer's balance went from 20 to 19 test USDC and the merchant's from 0 to 1. [Payment and transfer logs](https://base-sepolia.blockscout.com/tx/0x71933738a47c54b8be17c5225436b59d39ff2ca54a9e490c7c989ce4327f1d7d)
